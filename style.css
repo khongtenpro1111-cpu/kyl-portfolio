@@ -6,6 +6,11 @@
     scroll-behavior: smooth;
 }
 
+html {
+    scroll-padding-top: 5rem;
+    overflow-x: hidden;
+}
+
 :root {
     --bg-color: #050816;
     --second-bg-color: #0f172a;
@@ -63,6 +68,7 @@ body::before {
     background: rgba(45, 212, 191, 0.35);
     top: -5rem;
     left: -5rem;
+    animation: ambientFloatA 14s ease-in-out infinite alternate;
 }
 
 body::after {
@@ -71,6 +77,7 @@ body::after {
     background: rgba(56, 189, 248, 0.3);
     bottom: 2rem;
     right: -6rem;
+    animation: ambientFloatB 18s ease-in-out infinite alternate;
 }
 
 body.light-theme::before,
@@ -94,6 +101,20 @@ header {
     z-index: 100;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     transition: all 0.3s ease;
+}
+
+.scroll-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(90deg, var(--main-color), var(--accent-2));
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.1s linear;
+    pointer-events: none;
+    z-index: 1001;
 }
 
 body.light-theme header {
@@ -142,19 +163,30 @@ body.light-theme .logo span {
     display: flex;
     align-items: center;
     gap: 0.6rem;
+    flex-shrink: 0;
 }
 
 .logo-img {
-    width: 5rem;
-    height: 5rem;
-    object-fit: contain;
+    width: 3rem;
+    height: 3rem;
+    object-fit: cover;
+    border-radius: 0.65rem;
     display: block;
+    flex-shrink: 0;
 }
 
 .logo-text {
     font-size: 1.35rem;
     font-weight: 700;
     letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
 }
 
 nav ul {
@@ -164,21 +196,43 @@ nav ul {
 }
 
 nav ul li a {
+    position: relative;
     color: var(--gray-color);
     font-weight: 500;
+    padding-bottom: 0.2rem;
     transition: color 0.3s ease, transform 0.3s ease;
 }
 
-nav ul li a:hover {
+nav ul li a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--main-color), var(--accent-2));
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+nav ul li a:hover,
+nav ul li a.active-link {
     color: var(--main-color);
-    transform: translateY(-2px);
+}
+
+nav ul li a:hover::after,
+nav ul li a.active-link::after {
+    transform: scaleX(1);
 }
 
 body.light-theme nav ul li a {
     color: #0f172a;
 }
 
-body.light-theme nav ul li a:hover {
+body.light-theme nav ul li a:hover,
+body.light-theme nav ul li a.active-link {
     color: #0f766e;
 }
 
@@ -349,6 +403,8 @@ body.light-theme .hero {
 }
 
 .btn {
+    position: relative;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -358,12 +414,59 @@ body.light-theme .hero {
     color: #03131a;
     font-weight: 700;
     box-shadow: 0 12px 30px rgba(45, 212, 191, 0.24);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+
+.btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.65s ease;
+    pointer-events: none;
+}
+
+.btn:hover::after {
+    left: 140%;
 }
 
 .btn:hover {
     transform: translateY(-3px);
     box-shadow: 0 16px 35px rgba(45, 212, 191, 0.32);
+}
+
+.btn:active {
+    transform: scale(0.97);
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.btn--festive {
+    background: linear-gradient(135deg, rgba(244, 196, 48, 0.16), rgba(192, 57, 43, 0.22));
+    color: #fef3c7;
+    border: 1px solid rgba(244, 196, 48, 0.45);
+    box-shadow: 0 10px 26px rgba(192, 57, 43, 0.18);
+}
+
+.btn--festive:hover {
+    border-color: #f4c430;
+    box-shadow: 0 14px 32px rgba(244, 196, 48, 0.26);
+}
+
+body.light-theme .btn--festive {
+    background: linear-gradient(135deg, #c0392b, #d97706);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 10px 24px rgba(192, 57, 43, 0.22);
 }
 
 .hero-visual {
@@ -399,6 +502,7 @@ body.light-theme .hero {
     background: radial-gradient(circle at 30% 30%, #5eead4, #0f766e 60%, #020617);
     box-shadow: 0 0 60px rgba(45, 212, 191, 0.35);
     margin-bottom: 1.1rem;
+    animation: floatOrb 5s ease-in-out infinite;
 }
 
 .hero-card__label {
@@ -422,23 +526,21 @@ body.light-theme .hero {
 }
 
 .hero-card li {
+    position: relative;
+    padding-left: 1rem;
     color: var(--gray-color);
 }
 
 .hero-card li::before {
     content: '•';
+    position: absolute;
+    left: 0;
     color: var(--main-color);
-    margin-right: 0.55rem;
 }
 
 section {
     padding: 5.5rem 8%;
     position: relative;
-    animation: fadeUp 0.8s ease both;
-}
-
-section:nth-of-type(2n) {
-    animation-delay: 0.1s;
 }
 
 .about,
@@ -483,7 +585,7 @@ section:nth-of-type(2n) {
 }
 
 .about-grid {
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     max-width: 980px;
     margin: 0 auto;
 }
@@ -540,12 +642,20 @@ section:nth-of-type(2n) {
     gap: 0.45rem;
 }
 
+.info-card li,
+.skill-card li,
+.soft-card li {
+    position: relative;
+    padding-left: 1rem;
+}
+
 .info-card li::before,
 .skill-card li::before,
 .soft-card li::before {
     content: '•';
+    position: absolute;
+    left: 0;
     color: var(--main-color);
-    margin-right: 0.55rem;
 }
 
 .education-card {
@@ -560,11 +670,11 @@ section:nth-of-type(2n) {
 }
 
 .skills-grid {
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
 }
 
 .projects-grid {
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
 }
 
 .project-card {
@@ -576,19 +686,22 @@ section:nth-of-type(2n) {
 .project-top {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 0.7rem;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.7rem;
 }
 
 .badge {
     font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: #9ce7e0;
     background: rgba(45, 212, 191, 0.16);
     border-radius: 999px;
-    padding: 0.35rem 0.7rem;
+    padding: 0.3rem 0.7rem;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .project-role {
@@ -602,8 +715,55 @@ section:nth-of-type(2n) {
     font-weight: 600;
 }
 
+.badge--live {
+    color: #fef08a;
+    background: rgba(234, 179, 8, 0.18);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+}
+
+body.light-theme .badge--live {
+    color: #b45309;
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(217, 119, 6, 0.3);
+}
+
+.project-card--featured {
+    border-color: rgba(45, 212, 191, 0.35);
+}
+
+.project-actions {
+    margin-top: 0.35rem;
+}
+
+.project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1.05rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #03131a;
+    background: linear-gradient(135deg, var(--main-color), var(--accent-2));
+    box-shadow: 0 8px 20px rgba(45, 212, 191, 0.2);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.project-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(45, 212, 191, 0.3);
+}
+
+.project-link:active {
+    transform: scale(0.97);
+}
+
+body.light-theme .project-link {
+    color: #ffffff;
+}
+
 .soft-grid {
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
     max-width: 980px;
     margin: 0 auto;
 }
@@ -664,6 +824,7 @@ section:nth-of-type(2n) {
 
 .contact-list a {
     color: var(--gray-color);
+    word-break: break-word;
     transition: color 0.25s ease;
 }
 
@@ -855,121 +1016,601 @@ body.light-theme .contact {
     .hero-visual {
         justify-content: flex-start;
     }
+
+    .contact-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* ============ Cấu hình Responsive cho giao diện Mobile (Dưới 768px) ============ */
 @media (max-width: 768px) {
-    /* Đã sửa: Phủ nền đen đặc cho header trên mobile, triệt tiêu độ mờ để che khuất nội dung cuộn bên dưới */
-    header {
-        padding: 0.85rem 5%;
-        background: #050816 !important;
-        backdrop-filter: none;
+    html {
+        scroll-padding-top: 4.5rem;
+    }
+
+    header,
+    header.scrolled {
+        padding: 0.6rem 1rem;
+        background: rgba(5, 8, 22, 0.96) !important;
+        backdrop-filter: blur(12px);
         z-index: 1000;
         width: 100%;
-        max-width: 100vw; /* Giới hạn tuyệt đối không cho header tràn chiều rộng */
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
     }
 
-    body.light-theme header {
-        background: #ffffff !important;
+    body.light-theme header,
+    body.light-theme header.scrolled {
+        background: rgba(255, 255, 255, 0.97) !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
     }
 
-    /* Tự động căn chỉnh bằng Flexbox thông minh, tự động xuống hàng các nút nếu màn hình quá hẹp */
+    /* Giữ toàn bộ thanh Header gọn gàng trên 1 hàng duy nhất */
     nav {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        flex-wrap: wrap; /* Tự động xuống hàng các nút nếu chiều rộng màn hình không đủ */
+        flex-wrap: nowrap;
         gap: 0.5rem;
         width: 100%;
     }
 
-    /* Tạo kiểu dáng cho nút Hamburger menu 3 gạch */
+    .logo--img {
+        gap: 0.45rem;
+    }
+
+    .logo-img {
+        width: 2.2rem;
+        height: 2.2rem;
+        border-radius: 0.55rem;
+    }
+
+    .logo-text {
+        font-size: 1.05rem;
+    }
+
+    .nav-actions {
+        gap: 0.4rem;
+    }
+
+    /* Nút Theme thu gọn thành nút tròn chỉ hiện icon cho thoáng mắt */
+    .theme-toggle {
+        width: 2.2rem;
+        height: 2.2rem;
+        padding: 0;
+        justify-content: center;
+        border-radius: 50%;
+    }
+
+    .theme-toggle__text {
+        display: none;
+    }
+
+    .theme-toggle__icon {
+        font-size: 0.95rem;
+        line-height: 1;
+    }
+
+    .lang-toggle {
+        height: 2.2rem;
+        padding: 0 0.65rem;
+        font-size: 0.76rem;
+        white-space: nowrap;
+    }
+
+    /* Nút Hamburger menu chuẩn vùng chạm trên điện thoại */
     .menu-toggle {
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-        width: 1.6rem;
-        height: 1.2rem;
-        background: transparent;
-        border: none;
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+        width: 2.2rem;
+        height: 2.2rem;
+        padding: 0;
+        border-radius: 0.6rem;
+        background: var(--surface);
+        border: 1px solid var(--border-color);
         cursor: pointer;
-        order: 1; /* Đảm bảo nút menu luôn xếp cuối cùng ở bên phải */
+        flex-shrink: 0;
+    }
+
+    body.light-theme .menu-toggle {
+        background: rgba(15, 23, 42, 0.06);
+        border-color: rgba(15, 23, 42, 0.14);
     }
 
     .menu-bar {
-        width: 100%;
+        width: 1.1rem;
         height: 2px;
+        border-radius: 2px;
         background-color: var(--text-color);
-        transition: all 0.3s ease;
+        transition: transform 0.25s ease, opacity 0.25s ease;
     }
 
-    /* Hiệu ứng hoạt họa xoay nút 3 gạch thành dấu X */
     .menu-toggle.active .menu-bar:nth-child(1) {
-        transform: translateY(7px) rotate(45deg);
+        transform: translateY(6px) rotate(45deg);
     }
+
     .menu-toggle.active .menu-bar:nth-child(2) {
         opacity: 0;
     }
+
     .menu-toggle.active .menu-bar:nth-child(3) {
-        transform: translateY(-7px) rotate(-45deg);
+        transform: translateY(-6px) rotate(-45deg);
     }
 
-    /* Gom nhóm nút Theme và nút Ngôn ngữ gọn gàng */
-    .theme-toggle, .lang-toggle {
-        padding: 0.4rem 0.6rem;
-        font-size: 0.8rem;
-    }
-
-    /* Biến đổi thanh điều hướng thành Menu đổ xuống đặc, nâng z-index tối đa để đè hoàn toàn nội dung */
+    /* Menu dropdown gọn, dễ bấm bằng ngón tay */
     nav ul {
         display: flex;
         flex-direction: column;
         position: absolute;
         top: 100%;
         left: 0;
-        width: 100vw; /* Khít hoàn toàn theo chiều rộng màn hình thiết bị */
-        max-width: 100%;
-        background: #050816;
+        width: 100%;
+        background: #070d1f;
         border-bottom: 1px solid var(--border-color);
-        padding: 1.5rem 5%;
-        gap: 1.5rem;
-        box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+        padding: 0.75rem 1rem 1.15rem;
+        gap: 0.25rem;
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
         opacity: 0;
         visibility: hidden;
-        transform: translateY(-20px);
-        transition: all 0.3s ease;
-        z-index: 99999;
+        pointer-events: none;
+        transform: translateY(-10px);
+        transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+        z-index: 9999;
     }
 
     body.light-theme nav ul {
         background: #ffffff;
+        box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
     }
 
-    /* Hiển thị Menu khi được kích hoạt class active từ JS */
     nav ul.active {
         opacity: 1;
         visibility: visible;
+        pointer-events: auto;
         transform: translateY(0);
     }
 
-    .hero {
-        padding: 8rem 5% 4rem;
+    nav ul li a {
+        display: block;
+        padding: 0.7rem 0.85rem;
+        border-radius: 0.65rem;
+        font-size: 0.95rem;
     }
 
-    section {
-        padding: 4rem 5%;
+    nav ul li a:hover,
+    nav ul li a:active {
+        background: rgba(45, 212, 191, 0.12);
+        transform: none;
+    }
+
+    body.light-theme nav ul li a:hover,
+    body.light-theme nav ul li a:active {
+        background: rgba(15, 118, 110, 0.08);
+    }
+
+    /* Hero section tối ưu tỷ lệ mobile */
+    .hero {
+        min-height: auto;
+        padding: 5.25rem 1rem 2.75rem;
+    }
+
+    .hero-grid {
+        gap: 1.5rem;
+    }
+
+    .eyebrow {
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        margin-bottom: 0.6rem;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(1.85rem, 8.5vw, 2.5rem);
+        margin-bottom: 0.45rem;
+    }
+
+    .hero-content h2 {
+        font-size: clamp(1.05rem, 4.8vw, 1.35rem);
+        min-height: 2rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .hero-content p {
+        font-size: 0.92rem;
+        margin-bottom: 1rem;
     }
 
     .hero-highlights {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-bottom: 1.15rem;
     }
 
+    .hero-highlights span {
+        padding: 0.4rem 0.7rem;
+        font-size: 0.8rem;
+    }
+
+    .social-links {
+        gap: 0.6rem;
+        margin-bottom: 1.35rem;
+    }
+
+    .social-links a {
+        width: 2.55rem;
+        height: 2.55rem;
+    }
+
+    .hero-card {
+        width: 100%;
+        padding: 1.2rem;
+        border-radius: 1.2rem;
+    }
+
+    .hero-card__orb {
+        width: 60px;
+        height: 60px;
+        margin-bottom: 0.8rem;
+    }
+
+    .hero-card h3 {
+        font-size: 1.05rem;
+    }
+
+    .hero-card li {
+        font-size: 0.88rem;
+    }
+
+    /* Các section & card gọn gàng, đổ bóng nhẹ nhàng hơn */
+    section {
+        padding: 2.75rem 1rem;
+    }
+
+    .section-heading {
+        margin-bottom: 1.4rem;
+    }
+
+    .section-tag {
+        font-size: 0.74rem;
+        letter-spacing: 0.14em;
+        margin-bottom: 0.4rem;
+    }
+
+    .section-title {
+        font-size: clamp(1.35rem, 6.2vw, 1.75rem);
+        line-height: 1.25;
+        margin-bottom: 0.5rem;
+    }
+
+    .section-heading p {
+        font-size: 0.9rem;
+    }
+
+    .about-grid,
+    .skills-grid,
+    .projects-grid,
+    .soft-grid,
     .contact-grid {
         grid-template-columns: 1fr;
+        gap: 0.95rem;
+    }
+
+    .info-card,
+    .skill-card,
+    .project-card,
+    .soft-card,
+    .education-card,
+    .contact-card,
+    .contact-form {
+        padding: 1.1rem;
+        border-radius: 0.95rem;
+        box-shadow: 0 8px 24px rgba(2, 6, 23, 0.25);
+    }
+
+    body.light-theme .info-card,
+    body.light-theme .skill-card,
+    body.light-theme .project-card,
+    body.light-theme .soft-card,
+    body.light-theme .education-card,
+    body.light-theme .contact-card,
+    body.light-theme .contact-form {
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .info-card:hover,
+    .skill-card:hover,
+    .project-card:hover,
+    .soft-card:hover,
+    .education-card:hover {
+        transform: none;
+    }
+
+    .info-card h3,
+    .skill-card h3,
+    .project-card h3,
+    .soft-card h3,
+    .education-card h3,
+    .contact-card h3 {
+        font-size: 1rem;
+        margin-bottom: 0.55rem;
+        line-height: 1.35;
+    }
+
+    .info-card p,
+    .info-card li,
+    .skill-card li,
+    .project-card p,
+    .soft-card li,
+    .education-card p,
+    .contact-card p,
+    .contact-list a {
+        font-size: 0.89rem;
+        line-height: 1.55;
+    }
+
+    .info-card ul,
+    .skill-card ul,
+    .soft-card ul {
+        gap: 0.35rem;
+    }
+
+    .tech-stack {
+        font-size: 0.84rem;
+        line-height: 1.5;
+    }
+
+    .contact-form input,
+    .contact-form textarea {
+        padding: 0.7rem 0.85rem;
+        font-size: 0.92rem;
     }
 
     .btn {
         width: 100%;
+        padding: 0.85rem 1.25rem;
+        font-size: 0.95rem;
+    }
+
+    .btn--small {
+        width: 100%;
+    }
+
+    footer {
+        padding: 1.5rem 1rem 2rem;
+        font-size: 0.84rem;
+    }
+
+    /* Nút Back-to-top nhỏ gọn hơn để không che chữ trên card */
+    .back-to-top {
+        bottom: 1rem;
+        right: 1rem;
+        width: 2.5rem;
+        height: 2.5rem;
+        backdrop-filter: blur(8px);
+    }
+}
+
+/* Tối ưu riêng cho màn hình điện thoại rất nhỏ (<= 360px) */
+@media (max-width: 360px) {
+    header,
+    header.scrolled {
+        padding: 0.55rem 0.75rem;
+    }
+
+    .logo-img {
+        width: 1.95rem;
+        height: 1.95rem;
+    }
+
+    .logo-text {
+        font-size: 0.95rem;
+    }
+
+    .nav-actions {
+        gap: 0.3rem;
+    }
+
+    .theme-toggle,
+    .menu-toggle {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .lang-toggle {
+        height: 2rem;
+        padding: 0 0.5rem;
+        font-size: 0.72rem;
+    }
+
+    .hero {
+        padding: 4.8rem 0.85rem 2.25rem;
+    }
+
+    section {
+        padding: 2.25rem 0.85rem;
+    }
+}
+
+/* ============ Animations & Micro-Interactions ============ */
+@keyframes ambientFloatA {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+    100% {
+        transform: translate(40px, 30px) scale(1.12);
+    }
+}
+
+@keyframes ambientFloatB {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+    100% {
+        transform: translate(-35px, -28px) scale(1.1);
+    }
+}
+
+@keyframes floatOrb {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+        box-shadow: 0 0 45px rgba(45, 212, 191, 0.35);
+    }
+    50% {
+        transform: translateY(-8px) scale(1.04);
+        box-shadow: 0 10px 65px rgba(45, 212, 191, 0.55);
+    }
+}
+
+@keyframes heroReveal {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes iconSpinPop {
+    0% {
+        transform: rotate(0deg) scale(0.75);
+    }
+    60% {
+        transform: rotate(200deg) scale(1.18);
+    }
+    100% {
+        transform: rotate(360deg) scale(1);
+    }
+}
+
+/* Hiệu ứng xuất hiện lần lượt trong Hero */
+.hero-content .eyebrow {
+    animation: heroReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+
+.hero-content h1 {
+    animation: heroReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+.hero-content .typing-wrap {
+    animation: heroReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+}
+
+.hero-content .hero-desc {
+    animation: heroReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+
+.hero-content .hero-highlights {
+    animation: heroReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+}
+
+.hero-content .social-links {
+    animation: heroReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+
+.hero-content .hero-actions {
+    animation: heroReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.52s both;
+}
+
+.hero-visual .hero-card {
+    animation: heroReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+}
+
+/* Hiệu ứng xoay icon khi đổi giao diện Sáng/Tối */
+.theme-toggle__icon.is-animating {
+    display: inline-block;
+    animation: iconSpinPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hiệu ứng chạm nhẹ trên mobile & desktop */
+.hero-highlights span {
+    transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.hero-highlights span:hover {
+    transform: translateY(-2px);
+    border-color: var(--main-color);
+}
+
+.social-links a:active {
+    transform: scale(0.92);
+}
+
+/* Scroll Reveal (kích hoạt bằng IntersectionObserver) */
+.reveal {
+    opacity: 0;
+    transform: translateY(26px) scale(0.98);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    will-change: auto;
+}
+
+/* Hiệu ứng xuất hiện lần lượt từng mục trong menu mobile */
+@media (max-width: 768px) {
+    nav ul li a::after {
+        display: none;
+    }
+
+    nav ul li a.active-link {
+        background: rgba(45, 212, 191, 0.14);
+    }
+
+    body.light-theme nav ul li a.active-link {
+        background: rgba(15, 118, 110, 0.1);
+    }
+
+    nav ul li {
+        opacity: 0;
+        transform: translateX(-12px);
+        transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    nav ul.active li {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    nav ul.active li:nth-child(1) { transition-delay: 0.04s; }
+    nav ul.active li:nth-child(2) { transition-delay: 0.08s; }
+    nav ul.active li:nth-child(3) { transition-delay: 0.12s; }
+    nav ul.active li:nth-child(4) { transition-delay: 0.16s; }
+    nav ul.active li:nth-child(5) { transition-delay: 0.20s; }
+    nav ul.active li:nth-child(6) { transition-delay: 0.24s; }
+    nav ul.active li:nth-child(7) { transition-delay: 0.28s; }
+
+    .info-card:active,
+    .skill-card:active,
+    .project-card:active,
+    .soft-card:active,
+    .education-card:active {
+        transform: scale(0.985);
+    }
+}
+
+/* Tôn trọng cài đặt giảm chuyển động của hệ thống */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .reveal {
+        opacity: 1;
+        transform: none;
     }
 }

@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
             cleanArch: '🧠 Clean Architecture',
             fastLearning: '🚀 Fast Learning',
             exploreBtn: 'Explore My Work',
+            festiveBtn: '🎄 Christmas 2026',
             contact: 'Contact',
             
             // Hero Visual Card
@@ -67,7 +68,8 @@ document.addEventListener('DOMContentLoaded', () => {
             // Projects Section
             projectsTag: 'Projects & achievements',
             projectsTitle: 'Selected work and milestone highlights',
-            projectBadges: { awarded: 'Awarded', dev: 'In Development' },
+            projectBadges: { awarded: 'Awarded', dev: 'In Development', live: 'Live Demo' },
+            projectDemoBtn: 'Open Live Demo →',
             projectList: [
                 {
                     title: 'PersonalFinanceApp',
@@ -89,6 +91,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     role: 'Role: Network Engineer / Infrastructure Deployment',
                     achieve: '',
                     desc: 'Designing and simulating secure corporate network infrastructure to connect the main headquarters with remote branches safely.'
+                },
+                {
+                    title: 'Christmas 2026 — Interactive Greeting Web',
+                    badge: 'live',
+                    role: 'Role: Frontend Developer & Creative Designer',
+                    achieve: '',
+                    desc: 'An interactive Christmas web experience with 3-layer Canvas snowfall, twinkling string lights, festive background music, digital greeting cards, custom shareable links, and QR code generation.'
                 }
             ],
 
@@ -126,6 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
             cleanArch: '🧠 Kiến trúc sạch (Clean)',
             fastLearning: '🚀 Học hỏi nhanh',
             exploreBtn: 'Khám phá dự án',
+            festiveBtn: '🎄 Giáng Sinh 2026',
             contact: 'Liên hệ',
             
             // Hero Visual Card
@@ -167,7 +177,8 @@ document.addEventListener('DOMContentLoaded', () => {
             // Projects Section
             projectsTag: 'Dự án & Thành tựu',
             projectsTitle: 'Các sản phẩm tiêu biểu và cột mốc nổi bật',
-            projectBadges: { awarded: 'Đạt giải', dev: 'Đang phát triển' },
+            projectBadges: { awarded: 'Đạt giải', dev: 'Đang phát triển', live: 'Trải nghiệm' },
+            projectDemoBtn: 'Xem trực tiếp →',
             projectList: [
                 {
                     title: 'PersonalFinanceApp',
@@ -189,6 +200,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     role: 'Vai trò: Kỹ sư Mạng / Triển khai hạ tầng',
                     achieve: '',
                     desc: 'Thiết kế và mô phỏng giải pháp hạ tầng mạng kết nối an toàn, bảo mật thông tin nội bộ qua mã hóa VPN giữa trụ sở chính và các văn phòng chi nhánh.'
+                },
+                {
+                    title: 'Giáng Sinh An Lành 2026 — Web Thiệp Tương Tác',
+                    badge: 'live',
+                    role: 'Vai trò: Frontend Developer & Thiết kế Tương tác',
+                    achieve: '',
+                    desc: 'Trang web trải nghiệm Giáng Sinh với hiệu ứng tuyết rơi 3 lớp trên Canvas, đèn nhấp nháy, nhạc nền lễ hội, mở thiệp chúc mừng, tạo link cá nhân hóa và xuất mã QR chia sẻ.'
                 }
             ],
 
@@ -258,8 +276,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (highlights[1]) highlights[1].textContent = t.cleanArch;
         if (highlights[2]) highlights[2].textContent = t.fastLearning;
 
-        const exploreBtn = document.querySelector('.hero-content .btn');
+        const exploreBtn = document.querySelector('.hero-content .btn:not(.btn--festive)');
         if (exploreBtn) exploreBtn.textContent = t.exploreBtn;
+
+        const festiveBtn = document.querySelector('#festive-btn');
+        if (festiveBtn) festiveBtn.textContent = t.festiveBtn;
 
         // 3. Hero Visual Card
         const visualCard = document.querySelector('.hero-card');
@@ -297,6 +318,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (tag) tag.textContent = content.tag;
                 if (title) title.textContent = content.title;
                 if (desc && content.desc) desc.textContent = content.desc;
+                const demoLink = projCards[index].querySelector('.project-link');
+                if (demoLink && t.projectDemoBtn) {
+                    demoLink.textContent = t.projectDemoBtn;
+                }
             }
         });
 
@@ -331,6 +356,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 cat.items.forEach((item, itemIdx) => {
                     if (lis[itemIdx]) lis[itemIdx].textContent = item;
                 });
+                const demoLink = projCards[index].querySelector('.project-link');
+                if (demoLink && t.projectDemoBtn) {
+                    demoLink.textContent = t.projectDemoBtn;
+                }
             }
         });
 
@@ -349,6 +378,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else if (pElements[1]) {
                     pElements[1].textContent = proj.desc;
                 }
+                const demoLink = projCards[index].querySelector('.project-link');
+                if (demoLink && t.projectDemoBtn) {
+                    demoLink.textContent = t.projectDemoBtn;
+                }
             }
         });
 
@@ -361,6 +394,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 cat.items.forEach((item, itemIdx) => {
                     if (lis[itemIdx]) lis[itemIdx].textContent = item;
                 });
+                const demoLink = projCards[index].querySelector('.project-link');
+                if (demoLink && t.projectDemoBtn) {
+                    demoLink.textContent = t.projectDemoBtn;
+                }
             }
         });
 
@@ -439,6 +476,16 @@ document.addEventListener('DOMContentLoaded', () => {
         themeToggle.addEventListener('click', () => {
             const nextTheme = body.classList.contains('light-theme') ? 'dark' : 'light';
             applyTheme(nextTheme);
+            const icon = themeToggle.querySelector('.theme-toggle__icon');
+            if (icon) {
+                icon.classList.remove('is-animating');
+                void icon.offsetWidth;
+                icon.classList.add('is-animating');
+                const demoLink = projCards[index].querySelector('.project-link');
+                if (demoLink && t.projectDemoBtn) {
+                    demoLink.textContent = t.projectDemoBtn;
+                }
+            }
         });
     }
 
@@ -497,20 +544,27 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }        
 
-    // ============ Scroll Events ============
-    window.addEventListener('scroll', () => {
+    // ============ Scroll Events & Progress Bar ============
+    const scrollProgress = document.querySelector('#scroll-progress');
+
+    const updateScrollUI = () => {
         if (backToTop) {
-            if (window.scrollY > 300) {
-                backToTop.classList.add('show');
-            } else {
-                backToTop.classList.remove('show');
-            }
+            backToTop.classList.toggle('show', window.scrollY > 300);
         }
 
         if (header) {
             header.classList.toggle('scrolled', window.scrollY > 40);
         }
-    });
+
+        if (scrollProgress) {
+            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = maxScroll > 0 ? Math.min(window.scrollY / maxScroll, 1) : 0;
+            scrollProgress.style.transform = `scaleX(${progress})`;
+        }
+    };
+
+    window.addEventListener('scroll', updateScrollUI, { passive: true });
+    updateScrollUI();
 
     if (backToTop) {
         backToTop.addEventListener('click', () => {
@@ -527,7 +581,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const navLinks = document.querySelectorAll('nav ul li a');
 
     if (menuToggle && navMenu) {
-        menuToggle.addEventListener('click', () => {
+        const closeMenu = () => {
+            menuToggle.classList.remove('active');
+            navMenu.classList.remove('active');
+            menuToggle.setAttribute('aria-expanded', 'false');
+        };
+
+        menuToggle.addEventListener('click', (event) => {
+            event.stopPropagation();
             menuToggle.classList.toggle('active');
             navMenu.classList.toggle('active');
             
@@ -537,11 +598,83 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Tự động đóng menu khi chọn link điều hướng
         navLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                menuToggle.classList.remove('active');
-                navMenu.classList.remove('active');
-                menuToggle.setAttribute('aria-expanded', 'false');
-            });
+            link.addEventListener('click', closeMenu);
         });
+
+        // Đóng menu khi bấm ra ngoài hoặc nhấn phím Escape
+        document.addEventListener('click', (event) => {
+            if (navMenu.classList.contains('active') && !header.contains(event.target)) {
+                closeMenu();
+                const demoLink = projCards[index].querySelector('.project-link');
+                if (demoLink && t.projectDemoBtn) {
+                    demoLink.textContent = t.projectDemoBtn;
+                }
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && navMenu.classList.contains('active')) {
+                closeMenu();
+                const demoLink = projCards[index].querySelector('.project-link');
+                if (demoLink && t.projectDemoBtn) {
+                    demoLink.textContent = t.projectDemoBtn;
+                }
+            }
+        });
+    }
+
+    // ============ Scroll Reveal Animations ============
+    const revealTargets = document.querySelectorAll(
+        '.section-heading, .info-card, .education-card, .skill-card, .project-card, .soft-card, .contact-card, .contact-form'
+    );
+
+    if ('IntersectionObserver' in window && revealTargets.length) {
+        revealTargets.forEach((el) => {
+            el.classList.add('reveal');
+            const parent = el.parentElement;
+            if (parent && parent.matches('.about-grid, .skills-grid, .projects-grid, .soft-grid, .contact-grid')) {
+                const siblings = Array.from(parent.children);
+                const idx = siblings.indexOf(el);
+                el.style.setProperty('--reveal-delay', `${Math.min(idx, 5) * 80}ms`);
+                const demoLink = projCards[index].querySelector('.project-link');
+                if (demoLink && t.projectDemoBtn) {
+                    demoLink.textContent = t.projectDemoBtn;
+                }
+            }
+        });
+
+        const revealObserver = new IntersectionObserver(
+            (entries, observer) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.12, rootMargin: '0px 0px -36px 0px' }
+        );
+
+        revealTargets.forEach((el) => revealObserver.observe(el));
+    }
+
+    // ============ Active Nav Link on Scroll ============
+    const sections = document.querySelectorAll('main section[id]');
+    if ('IntersectionObserver' in window && sections.length && navLinks.length) {
+        const navObserver = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        navLinks.forEach((link) => {
+                            link.classList.toggle('active-link', link.getAttribute('href') === `#${id}`);
+                        });
+                    }
+                });
+            },
+            { rootMargin: '-35% 0px -55% 0px' }
+        );
+
+        sections.forEach((sec) => navObserver.observe(sec));
     }
 });

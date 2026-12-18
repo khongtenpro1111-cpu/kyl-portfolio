@@ -12,18 +12,12 @@
 </head>
 <body>
     <header>
+        <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
         <nav>
             <a href="#home" class="logo logo--img">
                 <img src="img/kyldevlogorefineddark.png" alt="Kyl Dev Logo" class="logo-img">
                 <span class="logo-text">Kyl.<span>Dev</span></span>
             </a>
-
-            <!-- Nút bấm Hamburger Menu trên điện thoại -->
-            <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
-                <span class="menu-bar"></span>
-                <span class="menu-bar"></span>
-                <span class="menu-bar"></span>
-            </button>
 
             <ul>
                 <li><a href="#home">Home</a></li>
@@ -34,13 +28,22 @@
                 <li><a href="#soft-skills">Soft Skills</a></li>
                 <li><a href="#contact">Contact</a></li>
             </ul>
-            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" aria-pressed="false">
-                <span class="theme-toggle__icon">🌙</span>
-                <span class="theme-toggle__text">Dark</span>
-            </button>
-            <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Toggle language" title="Switch language">
-                <span class="lang-toggle__text">Tiếng Việt</span>
-            </button>
+
+            <div class="nav-actions">
+                <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" aria-pressed="false">
+                    <span class="theme-toggle__icon">🌙</span>
+                    <span class="theme-toggle__text">Dark</span>
+                </button>
+                <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Toggle language" title="Switch language">
+                    <span class="lang-toggle__text">Tiếng Việt</span>
+                </button>
+                <!-- Nút bấm Hamburger Menu trên điện thoại -->
+                <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+                    <span class="menu-bar"></span>
+                    <span class="menu-bar"></span>
+                    <span class="menu-bar"></span>
+                </button>
+            </div>
         </nav>
     </header>
 
@@ -76,7 +79,10 @@
                             <img src="img/gmail.webp" alt="Gmail" class="social-img">
                         </a>
                     </div>
-                    <a href="#projects" class="btn">Explore My Work</a>
+                    <div class="hero-actions">
+                        <a href="#projects" class="btn">Explore My Work</a>
+                        <a href="giangsinh.html" class="btn btn--festive" id="festive-btn">🎄 Christmas 2026</a>
+                    </div>
                 </div>
 
                 <div class="hero-visual" aria-hidden="true">
@@ -220,6 +226,19 @@
                     <p class="project-role">Role: Network Engineer / Infrastructure Deployment</p>
                     <p>Designing and simulating secure corporate network infrastructure to connect the main headquarters with remote branches safely.</p>
                     <div class="tech-stack">Cisco Packet Tracer • GNS3 • OSPF/EIGRP • VLAN • VPN • VMware Workstation</div>
+                </article>
+
+                <article class="project-card project-card--featured">
+                    <div class="project-top">
+                        <h3>Christmas 2026 — Interactive Greeting Web</h3>
+                        <span class="badge badge--live">Live Demo</span>
+                    </div>
+                    <p class="project-role">Role: Frontend Developer & Creative Designer</p>
+                    <p>An interactive Christmas web experience with 3-layer Canvas snowfall, twinkling string lights, festive background music, digital greeting cards, custom shareable links, and QR code generation.</p>
+                    <div class="tech-stack">HTML5 • Tailwind CSS • Canvas API • JavaScript • QRCode.js</div>
+                    <div class="project-actions">
+                        <a href="giangsinh.html" class="project-link">Open Live Demo →</a>
+                    </div>
                 </article>
             </div>
         </section>
