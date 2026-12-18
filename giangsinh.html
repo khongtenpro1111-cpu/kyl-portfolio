@@ -5,6 +5,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Giáng Sinh An Lành 2026 — Đêm Cổ Tích Ấm Áp</title>
+  <link rel="shortcut icon" href="img/kyldevlogorefineddark.png" type="image/png" />
+  <link rel="icon" href="img/kyldevlogorefineddark.png" type="image/png" />
+  <link rel="apple-touch-icon" href="img/kyldevlogorefineddark.png" />
 
   <!-- Google Fonts hỗ trợ tiếng Việt đẹp -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1416,10 +1419,15 @@
 
         <div>
           <label class="block text-xs text-warmGold mb-1.5">Hình ảnh đính kèm (không bắt buộc)</label>
+          <input id="photoUrlInput" type="text"
+            placeholder="Khuyên dùng: Dán link ảnh (Google Drive công khai, Imgur, hoặc img/ten-anh.jpg)"
+            class="w-full mb-2 bg-nightDeep/80 border border-warmGold/35 rounded-xl px-4 py-2.5 text-base sm:text-sm text-creamPaper placeholder:text-creamPaper/45 focus:outline-none focus:border-warmGold" />
+          <p class="text-[11px] text-creamPaper/65 mb-2">💡 Dán link ảnh online (hoặc Google Drive bật chế độ "Bất kỳ ai có đường liên kết") giúp <strong>cả Link lẫn Mã QR</strong> đều hiện ảnh nét 100% khi gửi qua Zalo/Messenger.</p>
+
           <label for="photoInput"
             class="flex items-center justify-center gap-2 w-full bg-nightDeep/65 hover:bg-nightDeep/90 border border-dashed border-warmGold/45 hover:border-warmGold rounded-xl px-4 py-3 text-xs sm:text-sm text-creamPaper/85 cursor-pointer transition-colors">
             <span class="text-base">📷</span>
-            <span id="photoUploadLabel">Chọn ảnh từ thiết bị để gửi kèm thiệp</span>
+            <span id="photoUploadLabel">Hoặc chọn ảnh từ thiết bị (chỉ xem tốt khi mở trực tiếp)</span>
           </label>
           <input id="photoInput" type="file" accept="image/*" class="sr-only" />
 
@@ -1429,7 +1437,7 @@
               class="w-14 h-14 object-cover rounded-lg border border-warmGold/40 shrink-0" />
             <div class="min-w-0 flex-1">
               <p id="photoStatusText" class="text-xs text-creamPaper font-medium truncate">Đã đính kèm ảnh kỷ niệm</p>
-              <p class="text-[11px] text-creamPaper/60 mt-0.5">Ảnh được tự động nén gọn để gửi kèm link</p>
+              <p id="photoSubStatusText" class="text-[11px] text-creamPaper/60 mt-0.5">Ảnh sẵn sàng gửi kèm thiệp</p>
             </div>
             <button id="removePhotoBtn" type="button"
               class="px-2.5 py-1.5 rounded-lg bg-velvetRed/85 hover:bg-velvetRed text-creamPaper text-[11px] font-medium whitespace-nowrap cursor-pointer transition-colors">
@@ -2481,9 +2489,27 @@
         });
       }
 
+      function normalizeImageUrl(rawUrl) {
+        const trimmed = (rawUrl || '').trim();
+        if (!trimmed) return '';
+        // Tự động chuyển link chia sẻ Google Drive sang link ảnh trực tiếp
+        const driveFileMatch = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+        if (driveFileMatch) {
+          return `https://lh3.googleusercontent.com/d/${driveFileMatch[1]}`;
+        }
+        const driveIdMatch = trimmed.match(/drive\.google\.com\/(?:open|uc)\?.*[?&]?id=([a-zA-Z0-9_-]+)/i);
+        if (driveIdMatch) {
+          return `https://lh3.googleusercontent.com/d/${driveIdMatch[1]}`;
+        }
+        return trimmed;
+      }
+
       function isSafeImageSrc(src) {
         if (!src || typeof src !== 'string') return false;
-        return /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(src) || /^https?:\/\//i.test(src);
+        if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(src)) return true;
+        if (/^https?:\/\//i.test(src)) return true;
+        if (/^img\/[a-zA-Z0-9._/-]+$/i.test(src) && !src.includes('..')) return true;
+        return false;
       }
 
       function applyPersonalization(to, from, msg, img) {
@@ -2509,7 +2535,12 @@
         const to = params.get('to')?.trim();
         const from = params.get('from')?.trim();
         const msg = params.get('msg')?.trim();
-        const img = (hashParams.get('img') || params.get('img') || '').trim();
+        let img = (hashParams.get('img') || params.get('img') || '').trim();
+        if (img.startsWith('data:image/')) {
+          img = img.replace(/ /g, '+');
+        } else {
+          img = normalizeImageUrl(img);
+        }
         if (to || from || msg || img) {
           applyPersonalization(to, from, msg, img);
         }
@@ -2521,11 +2552,13 @@
       const toInput = document.getElementById('toInput');
       const fromInput = document.getElementById('fromInput');
       const msgInput = document.getElementById('msgInput');
+      const photoUrlInput = document.getElementById('photoUrlInput');
       const photoInput = document.getElementById('photoInput');
       const photoUploadLabel = document.getElementById('photoUploadLabel');
       const photoPreviewWrap = document.getElementById('photoPreviewWrap');
       const photoPreviewImg = document.getElementById('photoPreviewImg');
       const photoStatusText = document.getElementById('photoStatusText');
+      const photoSubStatusText = document.getElementById('photoSubStatusText');
       const removePhotoBtn = document.getElementById('removePhotoBtn');
       const shareResultBox = document.getElementById('shareResultBox');
       const shareUrlOutput = document.getElementById('shareUrlOutput');
@@ -2541,7 +2574,7 @@
       function renderQrCode(qrUrl, hasAttachedPhoto) {
         lastQrUrl = qrUrl;
         if (hasAttachedPhoto) {
-          qrNoteText.textContent = 'Mã QR chứa link thiệp (tên & lời chúc). Do ảnh dung lượng lớn vượt giới hạn chuẩn QR, hãy dùng nút "Sao chép link" ở trên để gửi kèm ảnh nét.';
+          qrNoteText.textContent = 'Lưu ý: Ảnh tải từ máy quá nặng để nhét vào mã QR (Zalo/Messenger cũng có thể cắt bớt link quá dài). Để cả Link & Mã QR đều hiện ảnh nét 100%, hãy dán link ảnh Google Drive (công khai) vào ô phía trên nhé!';
           qrNoteText.classList.remove('hidden');
         } else {
           qrNoteText.textContent = '';
@@ -2596,20 +2629,15 @@
           const reader = new FileReader();
           reader.onerror = () => reject(new Error('Không đọc được tệp ảnh'));
           reader.onload = () => {
-            // Nếu ảnh gốc đã gọn (<= 350KB) thì giữ nguyên 100% độ nét gốc không nén lại
-            if (file.size <= 350 * 1024 && typeof reader.result === 'string' && reader.result.startsWith('data:image/')) {
-              resolve(reader.result);
-              return;
-            }
             const img = new Image();
             img.onerror = () => reject(new Error('Tệp không phải hình ảnh hợp lệ'));
             img.onload = () => {
               const canvas = document.createElement('canvas');
               const ctx = canvas.getContext('2d');
               const maxSteps = [
-                { maxDim: 1600, quality: 0.92 },
-                { maxDim: 1280, quality: 0.88 },
-                { maxDim: 1024, quality: 0.84 },
+                { maxDim: 480, quality: 0.72 },
+                { maxDim: 360, quality: 0.62 },
+                { maxDim: 280, quality: 0.55 },
               ];
               let best = '';
               for (const step of maxSteps) {
@@ -2625,13 +2653,31 @@
                   dataUrl = canvas.toDataURL('image/jpeg', step.quality);
                 }
                 best = dataUrl;
-                if (dataUrl.length <= 320000) break;
+                if (dataUrl.length <= 14000) break;
               }
               resolve(best);
             };
             img.src = reader.result;
           };
           reader.readAsDataURL(file);
+        });
+      }
+
+      if (photoUrlInput) {
+        photoUrlInput.addEventListener('input', () => {
+          const normalized = normalizeImageUrl(photoUrlInput.value);
+          if (isSafeImageSrc(normalized)) {
+            uploadedPhotoDataUrl = normalized;
+            photoPreviewImg.src = normalized;
+            photoStatusText.textContent = 'Ảnh từ đường link online';
+            if (photoSubStatusText) {
+              photoSubStatusText.textContent = 'Hiển thị nét 100% trên cả Link & Mã QR!';
+            }
+            photoPreviewWrap.classList.remove('hidden');
+          } else if (!normalized && !photoInput.files?.length) {
+            uploadedPhotoDataUrl = '';
+            photoPreviewWrap.classList.add('hidden');
+          }
         });
       }
 
@@ -2643,17 +2689,21 @@
           photoInput.value = '';
           return;
         }
+        if (photoUrlInput) photoUrlInput.value = '';
         photoUploadLabel.textContent = 'Đang tối ưu hình ảnh...';
         try {
           uploadedPhotoDataUrl = await compressImageFile(file);
           photoPreviewImg.src = uploadedPhotoDataUrl;
           photoStatusText.textContent = file.name;
+          if (photoSubStatusText) {
+            photoSubStatusText.textContent = 'Ảnh từ máy (khuyên dùng link Google Drive để gửi qua Zalo/QR)';
+          }
           photoPreviewWrap.classList.remove('hidden');
           photoUploadLabel.textContent = 'Đổi ảnh khác';
           showToast('Đã đính kèm ảnh thành công!');
         } catch (err) {
           uploadedPhotoDataUrl = '';
-          photoUploadLabel.textContent = 'Chọn ảnh từ thiết bị để gửi kèm thiệp';
+          photoUploadLabel.textContent = 'Hoặc chọn ảnh từ thiết bị (chỉ xem tốt khi mở trực tiếp)';
           showToast('Không thể xử lý ảnh này, bạn thử chọn ảnh khác nhé.');
         }
       });
@@ -2661,9 +2711,10 @@
       removePhotoBtn.addEventListener('click', () => {
         uploadedPhotoDataUrl = '';
         photoInput.value = '';
+        if (photoUrlInput) photoUrlInput.value = '';
         photoPreviewImg.removeAttribute('src');
         photoPreviewWrap.classList.add('hidden');
-        photoUploadLabel.textContent = 'Chọn ảnh từ thiết bị để gửi kèm thiệp';
+        photoUploadLabel.textContent = 'Hoặc chọn ảnh từ thiết bị (chỉ xem tốt khi mở trực tiếp)';
       });
 
       shareForm.addEventListener('submit', (e) => {
@@ -2683,21 +2734,34 @@
           : (window.location.origin + window.location.pathname);
         const params = new URLSearchParams({ to, from });
         if (msg) params.set('msg', msg);
-        const shortUrl = `${base}?${params.toString()}`;
-        let shareUrl = shortUrl;
-        if (uploadedPhotoDataUrl) {
-          const hashParams = new URLSearchParams({ img: uploadedPhotoDataUrl });
-          shareUrl += `#${hashParams.toString()}`;
+
+        const rawUrlPhoto = photoUrlInput ? normalizeImageUrl(photoUrlInput.value) : '';
+        const activePhoto = isSafeImageSrc(rawUrlPhoto) ? rawUrlPhoto : uploadedPhotoDataUrl;
+
+        let shareUrl = '';
+        let shortUrl = '';
+        if (activePhoto && !activePhoto.startsWith('data:image/')) {
+          // Link ảnh online / Google Drive / img/... -> nhét thẳng vào query để cả Link & QR đều có ảnh!
+          params.set('img', activePhoto);
+          shareUrl = `${base}?${params.toString()}`;
+          shortUrl = shareUrl;
+        } else {
+          shortUrl = `${base}?${params.toString()}`;
+          shareUrl = shortUrl;
+          if (activePhoto) {
+            const hashParams = new URLSearchParams({ img: activePhoto });
+            shareUrl += `#${hashParams.toString()}`;
+          }
         }
         shareUrlOutput.value = shareUrl;
         shareResultBox.classList.remove('hidden');
 
-        // Tạo mã QR (dùng shortUrl nếu có ảnh dung lượng lớn để đảm bảo quét được 100%)
+        // Tạo mã QR (dùng shortUrl nếu có ảnh base64 dung lượng lớn để đảm bảo quét được 100%)
         const qrTargetUrl = shareUrl.length <= 2000 ? shareUrl : shortUrl;
-        renderQrCode(qrTargetUrl, Boolean(uploadedPhotoDataUrl && shareUrl.length > 2000));
+        renderQrCode(qrTargetUrl, Boolean(activePhoto && shareUrl.length > 2000));
 
         // Cập nhật nội dung thiệp & đóng phong bì sẵn sàng để xem thử
-        applyPersonalization(to, from, msg, uploadedPhotoDataUrl);
+        applyPersonalization(to, from, msg, activePhoto);
         closeEnvelope(true);
         playBell(880, 0, 0.8, 0.12);
         shareResultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
