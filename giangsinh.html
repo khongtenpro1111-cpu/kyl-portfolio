@@ -1419,15 +1419,10 @@
 
         <div>
           <label class="block text-xs text-warmGold mb-1.5">Hình ảnh đính kèm (không bắt buộc)</label>
-          <input id="photoUrlInput" type="text"
-            placeholder="Khuyên dùng: Dán link ảnh (Google Drive công khai, Imgur, hoặc img/ten-anh.jpg)"
-            class="w-full mb-2 bg-nightDeep/80 border border-warmGold/35 rounded-xl px-4 py-2.5 text-base sm:text-sm text-creamPaper placeholder:text-creamPaper/45 focus:outline-none focus:border-warmGold" />
-          <p class="text-[11px] text-creamPaper/65 mb-2">💡 Dán link ảnh online (hoặc Google Drive bật chế độ "Bất kỳ ai có đường liên kết") giúp <strong>cả Link lẫn Mã QR</strong> đều hiện ảnh nét 100% khi gửi qua Zalo/Messenger.</p>
-
           <label for="photoInput"
             class="flex items-center justify-center gap-2 w-full bg-nightDeep/65 hover:bg-nightDeep/90 border border-dashed border-warmGold/45 hover:border-warmGold rounded-xl px-4 py-3 text-xs sm:text-sm text-creamPaper/85 cursor-pointer transition-colors">
             <span class="text-base">📷</span>
-            <span id="photoUploadLabel">Hoặc chọn ảnh từ thiết bị (chỉ xem tốt khi mở trực tiếp)</span>
+            <span id="photoUploadLabel">Chọn ảnh từ thiết bị để gửi kèm thiệp</span>
           </label>
           <input id="photoInput" type="file" accept="image/*" class="sr-only" />
 
@@ -1437,7 +1432,7 @@
               class="w-14 h-14 object-cover rounded-lg border border-warmGold/40 shrink-0" />
             <div class="min-w-0 flex-1">
               <p id="photoStatusText" class="text-xs text-creamPaper font-medium truncate">Đã đính kèm ảnh kỷ niệm</p>
-              <p id="photoSubStatusText" class="text-[11px] text-creamPaper/60 mt-0.5">Ảnh sẵn sàng gửi kèm thiệp</p>
+              <p id="photoSubStatusText" class="text-[11px] text-creamPaper/60 mt-0.5">Ảnh sẵn sàng gửi kèm Link &amp; Mã QR</p>
             </div>
             <button id="removePhotoBtn" type="button"
               class="px-2.5 py-1.5 rounded-lg bg-velvetRed/85 hover:bg-velvetRed text-creamPaper text-[11px] font-medium whitespace-nowrap cursor-pointer transition-colors">
@@ -2552,7 +2547,6 @@
       const toInput = document.getElementById('toInput');
       const fromInput = document.getElementById('fromInput');
       const msgInput = document.getElementById('msgInput');
-      const photoUrlInput = document.getElementById('photoUrlInput');
       const photoInput = document.getElementById('photoInput');
       const photoUploadLabel = document.getElementById('photoUploadLabel');
       const photoPreviewWrap = document.getElementById('photoPreviewWrap');
@@ -2623,8 +2617,9 @@
       }
 
       let uploadedPhotoDataUrl = '';
+      let isUploadingPhoto = false;
 
-      function compressImageFile(file) {
+      function prepareImageForUpload(file) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onerror = () => reject(new Error('Không đọc được tệp ảnh'));
@@ -2634,28 +2629,27 @@
             img.onload = () => {
               const canvas = document.createElement('canvas');
               const ctx = canvas.getContext('2d');
-              const maxSteps = [
-                { maxDim: 480, quality: 0.72 },
-                { maxDim: 360, quality: 0.62 },
-                { maxDim: 280, quality: 0.55 },
-              ];
-              let best = '';
-              for (const step of maxSteps) {
-                const scale = Math.min(1, step.maxDim / Math.max(img.width, img.height));
-                canvas.width = Math.max(1, Math.round(img.width * scale));
-                canvas.height = Math.max(1, Math.round(img.height * scale));
-                ctx.imageSmoothingEnabled = true;
-                ctx.imageSmoothingQuality = 'high';
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                let dataUrl = canvas.toDataURL('image/webp', step.quality);
-                if (!dataUrl.startsWith('data:image/webp')) {
-                  dataUrl = canvas.toDataURL('image/jpeg', step.quality);
-                }
-                best = dataUrl;
-                if (dataUrl.length <= 14000) break;
-              }
-              resolve(best);
+              const maxDim = 1280;
+              const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+              canvas.width = Math.max(1, Math.round(img.width * scale));
+              canvas.height = Math.max(1, Math.round(img.height * scale));
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = 'high';
+              ctx.clearRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+              const previewDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+              canvas.toBlob(
+                (blob) => {
+                  if (blob) {
+                    resolve({ blob, previewDataUrl });
+                  } else {
+                    reject(new Error('Không nén được ảnh'));
+                  }
+                },
+                'image/jpeg',
+                0.86
+              );
             };
             img.src = reader.result;
           };
@@ -2663,22 +2657,43 @@
         });
       }
 
-      if (photoUrlInput) {
-        photoUrlInput.addEventListener('input', () => {
-          const normalized = normalizeImageUrl(photoUrlInput.value);
-          if (isSafeImageSrc(normalized)) {
-            uploadedPhotoDataUrl = normalized;
-            photoPreviewImg.src = normalized;
-            photoStatusText.textContent = 'Ảnh từ đường link online';
-            if (photoSubStatusText) {
-              photoSubStatusText.textContent = 'Hiển thị nét 100% trên cả Link & Mã QR!';
-            }
-            photoPreviewWrap.classList.remove('hidden');
-          } else if (!normalized && !photoInput.files?.length) {
-            uploadedPhotoDataUrl = '';
-            photoPreviewWrap.classList.add('hidden');
+      async function uploadPhotoToCloud(blob) {
+        // 1. Ưu tiên Litterbox (CORS: *, trả về link siêu ngắn, lưu 72h, không cần API key)
+        try {
+          const fd = new FormData();
+          fd.append('reqtype', 'fileupload');
+          fd.append('time', '72h');
+          fd.append('fileToUpload', blob, 'giangsinh-card.jpg');
+          const res = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', {
+            method: 'POST',
+            body: fd,
+            signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined,
+          });
+          if (res.ok) {
+            const url = (await res.text()).trim();
+            if (/^https?:\/\//i.test(url)) return url;
           }
-        });
+        } catch (err) { }
+
+        // 2. Dự phòng: tmpfiles.org (CORS: *)
+        try {
+          const fd = new FormData();
+          fd.append('file', blob, 'giangsinh-card.jpg');
+          const res = await fetch('https://tmpfiles.org/api/v1/upload', {
+            method: 'POST',
+            body: fd,
+            signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined,
+          });
+          if (res.ok) {
+            const json = await res.json();
+            const rawUrl = json?.data?.url || '';
+            if (/^https?:\/\/tmpfiles\.org\//i.test(rawUrl)) {
+              return rawUrl.replace(/^http:\/\//i, 'https://').replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+            }
+          }
+        } catch (err) { }
+
+        return '';
       }
 
       photoInput.addEventListener('change', async () => {
@@ -2689,36 +2704,56 @@
           photoInput.value = '';
           return;
         }
-        if (photoUrlInput) photoUrlInput.value = '';
-        photoUploadLabel.textContent = 'Đang tối ưu hình ảnh...';
+        isUploadingPhoto = true;
+        photoUploadLabel.textContent = 'Đang tải ảnh lên để tạo link chia sẻ...';
         try {
-          uploadedPhotoDataUrl = await compressImageFile(file);
-          photoPreviewImg.src = uploadedPhotoDataUrl;
+          const { blob, previewDataUrl } = await prepareImageForUpload(file);
+          photoPreviewImg.src = previewDataUrl;
           photoStatusText.textContent = file.name;
           if (photoSubStatusText) {
-            photoSubStatusText.textContent = 'Ảnh từ máy (khuyên dùng link Google Drive để gửi qua Zalo/QR)';
+            photoSubStatusText.textContent = 'Đang tạo link ảnh ngắn cho Link & Mã QR...';
           }
           photoPreviewWrap.classList.remove('hidden');
-          photoUploadLabel.textContent = 'Đổi ảnh khác';
-          showToast('Đã đính kèm ảnh thành công!');
+
+          const cloudUrl = await uploadPhotoToCloud(blob);
+          if (cloudUrl) {
+            uploadedPhotoDataUrl = cloudUrl;
+            if (photoSubStatusText) {
+              photoSubStatusText.textContent = '✓ Đã tải ảnh lên — Link & Mã QR đều hiện ảnh nét!';
+            }
+            photoUploadLabel.textContent = 'Đổi ảnh khác';
+            showToast('Đã tải ảnh lên thành công! Giờ bạn có thể tạo Link & Mã QR.');
+          } else {
+            uploadedPhotoDataUrl = previewDataUrl;
+            if (photoSubStatusText) {
+              photoSubStatusText.textContent = 'Không kết nối được máy chủ ảnh, tạm dùng ảnh nén cục bộ';
+            }
+            photoUploadLabel.textContent = 'Đổi ảnh khác';
+            showToast('Mạng không ổn định khi tải ảnh, vui lòng thử lại sau nhé!');
+          }
         } catch (err) {
           uploadedPhotoDataUrl = '';
-          photoUploadLabel.textContent = 'Hoặc chọn ảnh từ thiết bị (chỉ xem tốt khi mở trực tiếp)';
+          photoUploadLabel.textContent = 'Chọn ảnh từ thiết bị để gửi kèm thiệp';
           showToast('Không thể xử lý ảnh này, bạn thử chọn ảnh khác nhé.');
+        } finally {
+          isUploadingPhoto = false;
         }
       });
 
       removePhotoBtn.addEventListener('click', () => {
         uploadedPhotoDataUrl = '';
         photoInput.value = '';
-        if (photoUrlInput) photoUrlInput.value = '';
         photoPreviewImg.removeAttribute('src');
         photoPreviewWrap.classList.add('hidden');
-        photoUploadLabel.textContent = 'Hoặc chọn ảnh từ thiết bị (chỉ xem tốt khi mở trực tiếp)';
+        photoUploadLabel.textContent = 'Chọn ảnh từ thiết bị để gửi kèm thiệp';
       });
 
       shareForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (isUploadingPhoto) {
+          showToast('Ảnh đang được tải lên, vui lòng đợi vài giây nhé!');
+          return;
+        }
         const to = toInput.value.trim();
         const from = fromInput.value.trim();
         const msg = msgInput.value.trim();
@@ -2735,13 +2770,12 @@
         const params = new URLSearchParams({ to, from });
         if (msg) params.set('msg', msg);
 
-        const rawUrlPhoto = photoUrlInput ? normalizeImageUrl(photoUrlInput.value) : '';
-        const activePhoto = isSafeImageSrc(rawUrlPhoto) ? rawUrlPhoto : uploadedPhotoDataUrl;
+        const activePhoto = uploadedPhotoDataUrl;
 
         let shareUrl = '';
         let shortUrl = '';
         if (activePhoto && !activePhoto.startsWith('data:image/')) {
-          // Link ảnh online / Google Drive / img/... -> nhét thẳng vào query để cả Link & QR đều có ảnh!
+          // Link ảnh đã tải lên đám mây -> nhét thẳng vào query để cả Link & QR đều hiện ảnh nét!
           params.set('img', activePhoto);
           shareUrl = `${base}?${params.toString()}`;
           shortUrl = shareUrl;
