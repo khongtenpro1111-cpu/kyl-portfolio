@@ -1460,7 +1460,7 @@
           <div id="qrResultCard"
             class="flex flex-col items-center gap-3.5 p-4 sm:p-5 rounded-2xl bg-nightDeep/75 border border-warmGold/40 text-center shadow-xl">
             <div class="relative p-1.5 rounded-[22px] bg-gradient-to-br from-warmGold/60 via-velvetRed/50 to-pineFresh/60 shadow-[0_12px_35px_rgba(0,0,0,0.45)]">
-              <canvas id="qrCanvas" width="600" height="760"
+              <canvas id="qrCanvas" width="1200" height="1520"
                 class="w-60 sm:w-68 max-w-full h-auto block rounded-[18px]"></canvas>
               <img id="qrFallbackImg" src="" alt="Mã QR thiệp Giáng Sinh"
                 class="hidden w-52 h-52 sm:w-56 sm:h-56 rounded-xl bg-white p-2" />
@@ -2663,17 +2663,21 @@
         if (typeof window.qrcode === 'function') {
           try {
             window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs['UTF-8'];
-            // Dùng mức sửa lỗi H (30%) để gắn huy hiệu cây thông ở giữa vẫn quét siêu nhạy
-            const qr = window.qrcode(0, 'H');
+            // Dùng mức sửa lỗi Q (25%) giúp các chấm QR to, thoáng, sắc nét hơn mà vẫn gắn huy hiệu cây thông ở giữa siêu nhạy
+            const qr = window.qrcode(0, 'Q');
             qr.addData(qrUrl, 'Byte');
             qr.make();
 
             const count = qr.getModuleCount();
+            const SCALE = 2; // Xuất ảnh độ phân giải 2x HD (1200 x 1520 px) cực nét trên mọi màn hình & khi tải về
             const W = 600;
             const H = 760;
-            qrCanvas.width = W;
-            qrCanvas.height = H;
+            qrCanvas.width = W * SCALE;
+            qrCanvas.height = H * SCALE;
             const ctx = qrCanvas.getContext('2d');
+            ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
 
             // 1. Nền thiệp đêm Noel bo tròn
             const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
@@ -2795,13 +2799,13 @@
             const badgeRadius = qrDrawSize * 0.115;
             const clearRadius = badgeRadius + 9;
 
-            // Gradient màu lễ hội tương phản cao cho các chấm QR
+            // Gradient màu lễ hội tương phản cực cao cho các chấm QR sắc nét
             const dotGrad = ctx.createLinearGradient(qrOriginX, qrOriginY, qrOriginX + qrDrawSize, qrOriginY + qrDrawSize);
-            dotGrad.addColorStop(0, '#0f2947');
-            dotGrad.addColorStop(0.5, '#194a35');
-            dotGrad.addColorStop(1, '#7f1d1d');
+            dotGrad.addColorStop(0, '#071526');
+            dotGrad.addColorStop(0.5, '#0f3626');
+            dotGrad.addColorStop(1, '#681212');
 
-            // Vẽ các chấm dữ liệu bo tròn dễ thương
+            // Vẽ các chấm dữ liệu bo tròn sắc nét
             ctx.fillStyle = dotGrad;
             for (let r = 0; r < count; r++) {
               for (let c = 0; c < count; c++) {
@@ -2810,8 +2814,8 @@
                 const my = qrOriginY + (r + 0.5) * cell;
                 if (Math.hypot(mx - centerX, my - centerY) < clearRadius) continue;
 
-                const dotSize = cell * 0.86;
-                drawRoundRect(ctx, mx - dotSize / 2, my - dotSize / 2, dotSize, dotSize, dotSize * 0.38);
+                const dotSize = cell * 0.9;
+                drawRoundRect(ctx, mx - dotSize / 2, my - dotSize / 2, dotSize, dotSize, dotSize * 0.34);
                 ctx.fill();
               }
             }
