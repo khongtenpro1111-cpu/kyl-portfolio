@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
             getInTouch: 'Get in touch',
             getInTouchDesc: 'Whether it is a creative idea, a startup concept, or a product challenge, I would love to connect and contribute.',
             sendMsg: 'Send Message',
-            langButtonText: 'Tiếng Việt',
+            langButtonText: 'VI',
             footer: '&copy; 2026 Designed by Kyl. All rights reserved.'
         },
         vi: {
@@ -226,7 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
             getInTouch: 'Kết nối với mình',
             getInTouchDesc: 'Dù là một ý tưởng sáng tạo, mô hình khởi nghiệp hay một bài toán công nghệ, mình luôn hào hứng được thảo luận và đóng góp.',
             sendMsg: 'Gửi Tin Nhắn',
-            langButtonText: 'English',
+            langButtonText: 'EN',
             footer: '&copy; 2026 Thiết kế bởi Kyl. Mọi quyền được bảo lưu.'
         }
     };
