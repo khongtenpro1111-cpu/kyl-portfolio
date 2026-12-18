@@ -1456,23 +1456,23 @@
             </button>
           </div>
 
-          <!-- Khung Mã QR -->
+          <!-- Khung Mã QR Giáng Sinh Dễ Thương -->
           <div id="qrResultCard"
-            class="flex flex-col items-center gap-3 p-4 rounded-2xl bg-nightDeep/70 border border-warmGold/35 text-center">
-            <div class="p-2.5 bg-white rounded-2xl shadow-lg border-2 border-warmGold/70">
-              <canvas id="qrCanvas" width="220" height="220"
-                class="w-44 h-44 sm:w-48 sm:h-48 block rounded-lg"></canvas>
+            class="flex flex-col items-center gap-3.5 p-4 sm:p-5 rounded-2xl bg-nightDeep/75 border border-warmGold/40 text-center shadow-xl">
+            <div class="relative p-1.5 rounded-[22px] bg-gradient-to-br from-warmGold/60 via-velvetRed/50 to-pineFresh/60 shadow-[0_12px_35px_rgba(0,0,0,0.45)]">
+              <canvas id="qrCanvas" width="600" height="760"
+                class="w-60 sm:w-68 max-w-full h-auto block rounded-[18px]"></canvas>
               <img id="qrFallbackImg" src="" alt="Mã QR thiệp Giáng Sinh"
-                class="hidden w-44 h-44 sm:w-48 sm:h-48 rounded-lg" />
+                class="hidden w-52 h-52 sm:w-56 sm:h-56 rounded-xl bg-white p-2" />
             </div>
             <div>
-              <p class="text-xs sm:text-sm font-medium text-warmGold">Quét mã QR để mở thiệp Giáng Sinh</p>
+              <p class="text-xs sm:text-sm font-medium text-warmGold">🎄 Quét mã QR để mở thiệp Giáng Sinh</p>
               <p id="qrNoteText" class="hidden text-[11px] text-creamPaper/70 mt-1 max-w-sm leading-relaxed"></p>
             </div>
             <div class="flex flex-wrap items-center justify-center gap-2">
               <button id="downloadQrBtn" type="button"
-                class="px-4 py-2 rounded-xl bg-pineFresh hover:bg-pineDeep text-creamPaper font-semibold text-xs border border-warmGold/40 active:scale-95 transition-all cursor-pointer">
-                ⬇ Tải mã QR (PNG)
+                class="px-4 py-2 rounded-xl bg-pineFresh hover:bg-pineDeep text-creamPaper font-semibold text-xs border border-warmGold/45 shadow-md active:scale-95 transition-all cursor-pointer">
+                ⬇ Tải thẻ QR dễ thương (PNG)
               </button>
               <button id="previewCardBtn" type="button"
                 class="px-4 py-2 rounded-xl bg-nightMid hover:bg-velvetRed text-creamPaper font-medium text-xs border border-warmGold/35 active:scale-95 transition-all cursor-pointer">
@@ -2565,10 +2565,95 @@
 
       let lastQrUrl = '';
 
-      function renderQrCode(qrUrl, hasAttachedPhoto) {
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function drawSparkle(ctx, cx, cy, size, color) {
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - size);
+        ctx.quadraticCurveTo(cx, cy, cx + size, cy);
+        ctx.quadraticCurveTo(cx, cy, cx, cy + size);
+        ctx.quadraticCurveTo(cx, cy, cx - size, cy);
+        ctx.quadraticCurveTo(cx, cy, cx, cy - size);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCuteTreeBadge(ctx, cx, cy, r) {
+        ctx.save();
+        // Nền tròn trắng viền vàng ấm
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        const bgGrad = ctx.createRadialGradient(cx, cy - r * 0.3, 2, cx, cy, r);
+        bgGrad.addColorStop(0, '#fff9e6');
+        bgGrad.addColorStop(1, '#fce7b2');
+        ctx.fillStyle = bgGrad;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#f4c430';
+        ctx.stroke();
+
+        // Thân cây thông
+        ctx.fillStyle = '#7c4a21';
+        drawRoundRect(ctx, cx - r * 0.12, cy + r * 0.34, r * 0.24, r * 0.26, 2);
+        ctx.fill();
+
+        // 3 tầng tán cây thông xanh dễ thương
+        const tiers = [
+          { topY: cy - r * 0.48, botY: cy - r * 0.08, halfW: r * 0.36, color: '#2b7a4b' },
+          { topY: cy - r * 0.24, botY: cy + r * 0.16, halfW: r * 0.48, color: '#22693e' },
+          { topY: cy - r * 0.02, botY: cy + r * 0.40, halfW: r * 0.58, color: '#1b5532' },
+        ];
+        tiers.forEach((t) => {
+          ctx.beginPath();
+          ctx.moveTo(cx, t.topY);
+          ctx.lineTo(cx + t.halfW, t.botY);
+          ctx.quadraticCurveTo(cx, t.botY + r * 0.08, cx - t.halfW, t.botY);
+          ctx.closePath();
+          ctx.fillStyle = t.color;
+          ctx.fill();
+        });
+
+        // Quả châu nhỏ xinh
+        const ornaments = [
+          { x: cx - r * 0.14, y: cy - r * 0.12, c: '#e74c3c' },
+          { x: cx + r * 0.16, y: cy + r * 0.04, c: '#f4c430' },
+          { x: cx - r * 0.22, y: cy + r * 0.22, c: '#ff7675' },
+          { x: cx + r * 0.20, y: cy + r * 0.26, c: '#f4c430' },
+          { x: cx + r * 0.02, y: cy + r * 0.16, c: '#e74c3c' },
+        ];
+        ornaments.forEach((o) => {
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, r * 0.075, 0, Math.PI * 2);
+          ctx.fillStyle = o.c;
+          ctx.fill();
+        });
+
+        // Ngôi sao vàng trên đỉnh cây
+        drawSparkle(ctx, cx, cy - r * 0.52, r * 0.17, '#f4c430');
+        ctx.restore();
+      }
+
+      function renderQrCode(qrUrl, hasAttachedPhoto, toName = '', fromName = '') {
         lastQrUrl = qrUrl;
         if (hasAttachedPhoto) {
-          qrNoteText.textContent = 'Lưu ý: Ảnh tải từ máy quá nặng để nhét vào mã QR (Zalo/Messenger cũng có thể cắt bớt link quá dài). Để cả Link & Mã QR đều hiện ảnh nét 100%, hãy dán link ảnh Google Drive (công khai) vào ô phía trên nhé!';
+          qrNoteText.textContent = 'Lưu ý: Ảnh đang dùng chế độ nén cục bộ nên vượt giới hạn QR. Khi tải ảnh lên mạng thành công, cả Link & Mã QR đều sẽ hiện ảnh nét!';
           qrNoteText.classList.remove('hidden');
         } else {
           qrNoteText.textContent = '';
@@ -2578,32 +2663,200 @@
         if (typeof window.qrcode === 'function') {
           try {
             window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs['UTF-8'];
-            const qr = window.qrcode(0, 'M');
+            // Dùng mức sửa lỗi H (30%) để gắn huy hiệu cây thông ở giữa vẫn quét siêu nhạy
+            const qr = window.qrcode(0, 'H');
             qr.addData(qrUrl, 'Byte');
             qr.make();
 
             const count = qr.getModuleCount();
-            const size = 320;
-            const quietZone = 16;
-            const cell = (size - quietZone * 2) / count;
-            qrCanvas.width = size;
-            qrCanvas.height = size;
+            const W = 600;
+            const H = 760;
+            qrCanvas.width = W;
+            qrCanvas.height = H;
             const ctx = qrCanvas.getContext('2d');
+
+            // 1. Nền thiệp đêm Noel bo tròn
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+            bgGrad.addColorStop(0, '#183259');
+            bgGrad.addColorStop(0.5, '#102442');
+            bgGrad.addColorStop(1, '#0c1b33');
+            drawRoundRect(ctx, 0, 0, W, H, 36);
+            ctx.fillStyle = bgGrad;
+            ctx.fill();
+
+            // Viền chỉ vàng đứt nét tinh tế
+            ctx.save();
+            drawRoundRect(ctx, 16, 16, W - 32, H - 32, 26);
+            ctx.strokeStyle = 'rgba(244, 196, 48, 0.55)';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([10, 8]);
+            ctx.stroke();
+            ctx.restore();
+
+            // 2. Dây đèn Noel mini trên đỉnh thiệp
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(32, 28);
+            ctx.quadraticCurveTo(W / 2, 58, W - 32, 28);
+            ctx.strokeStyle = 'rgba(244, 196, 48, 0.45)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            const bulbColors = ['#e74c3c', '#f4c430', '#2ecc71', '#ff7675', '#f4c430', '#e74c3c', '#2ecc71'];
+            for (let i = 0; i < bulbColors.length; i++) {
+              const t = (i + 1) / (bulbColors.length + 1);
+              const bx = 32 + (W - 64) * t;
+              const by = (1 - t) * (1 - t) * 28 + 2 * (1 - t) * t * 58 + t * t * 28;
+              ctx.beginPath();
+              ctx.arc(bx, by + 6, 7.5, 0, Math.PI * 2);
+              ctx.fillStyle = bulbColors[i];
+              ctx.shadowColor = bulbColors[i];
+              ctx.shadowBlur = 12;
+              ctx.fill();
+            }
+            ctx.restore();
+
+            // Bông tuyết & sao lấp lánh nhẹ ở các góc
+            const sparkles = [
+              { x: 52, y: 98, s: 10, c: '#f4c430' },
+              { x: W - 52, y: 102, s: 10, c: '#f4c430' },
+              { x: 46, y: 690, s: 8, c: 'rgba(253, 246, 227, 0.7)' },
+              { x: W - 46, y: 690, s: 8, c: 'rgba(253, 246, 227, 0.7)' },
+              { x: 78, y: 138, s: 6, c: 'rgba(255, 255, 255, 0.55)' },
+              { x: W - 78, y: 138, s: 6, c: 'rgba(255, 255, 255, 0.55)' },
+            ];
+            sparkles.forEach((sp) => drawSparkle(ctx, sp.x, sp.y, sp.s, sp.c));
+
+            // 3. Tiêu đề thiệp dễ thương
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fdf6e3';
+            ctx.font = '700 44px "Dancing Script", Georgia, serif';
+            ctx.shadowColor = 'rgba(244, 196, 48, 0.35)';
+            ctx.shadowBlur = 12;
+            ctx.fillText('Giáng Sinh An Lành', W / 2, 108);
+            ctx.restore();
+
+            // Ruy-băng tên người nhận
+            const toLabel = toName ? `Gửi tặng: ${toName}` : 'Món quà Giáng Sinh 2026';
+            ctx.save();
+            ctx.font = '600 18px "Be Vietnam Pro", system-ui, sans-serif';
+            const pillTextWidth = Math.min(ctx.measureText(toLabel).width + 44, W - 120);
+            const pillX = (W - pillTextWidth) / 2;
+            const pillY = 126;
+            drawRoundRect(ctx, pillX, pillY, pillTextWidth, 34, 17);
+            ctx.fillStyle = '#c0392b';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(244, 196, 48, 0.75)';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#fdf6e3';
+            ctx.fillText(toLabel, W / 2, pillY + 17.5, pillTextWidth - 24);
+            ctx.restore();
+
+            // 4. Khung trắng bo tròn chứa mã QR (vùng trắng rộng giúp quét siêu nhanh)
+            const boxSize = 456;
+            const boxX = (W - boxSize) / 2;
+            const boxY = 182;
+            ctx.save();
+            drawRoundRect(ctx, boxX, boxY, boxSize, boxSize, 28);
             ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, size, size);
-            ctx.fillStyle = '#0c1b33';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+            ctx.shadowBlur = 22;
+            ctx.shadowOffsetY = 8;
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            drawRoundRect(ctx, boxX, boxY, boxSize, boxSize, 28);
+            ctx.strokeStyle = '#f4c430';
+            ctx.lineWidth = 3.5;
+            ctx.stroke();
+            ctx.restore();
+
+            const quietZone = 32;
+            const qrDrawSize = boxSize - quietZone * 2;
+            const cell = qrDrawSize / count;
+            const qrOriginX = boxX + quietZone;
+            const qrOriginY = boxY + quietZone;
+
+            // Hàm kiểm tra ô nằm trong 3 góc định vị (Finder Patterns 7x7)
+            const isInFinder = (r, c) =>
+              (r < 7 && c < 7) ||
+              (r < 7 && c >= count - 7) ||
+              (r >= count - 7 && c < 7);
+
+            // Vùng tròn trống ở chính giữa cho huy hiệu cây thông (nằm gọn trong mức sửa lỗi H)
+            const centerX = qrOriginX + qrDrawSize / 2;
+            const centerY = qrOriginY + qrDrawSize / 2;
+            const badgeRadius = qrDrawSize * 0.115;
+            const clearRadius = badgeRadius + 9;
+
+            // Gradient màu lễ hội tương phản cao cho các chấm QR
+            const dotGrad = ctx.createLinearGradient(qrOriginX, qrOriginY, qrOriginX + qrDrawSize, qrOriginY + qrDrawSize);
+            dotGrad.addColorStop(0, '#0f2947');
+            dotGrad.addColorStop(0.5, '#194a35');
+            dotGrad.addColorStop(1, '#7f1d1d');
+
+            // Vẽ các chấm dữ liệu bo tròn dễ thương
+            ctx.fillStyle = dotGrad;
             for (let r = 0; r < count; r++) {
               for (let c = 0; c < count; c++) {
-                if (qr.isDark(r, c)) {
-                  ctx.fillRect(
-                    Math.floor(quietZone + c * cell),
-                    Math.floor(quietZone + r * cell),
-                    Math.ceil(cell),
-                    Math.ceil(cell)
-                  );
-                }
+                if (!qr.isDark(r, c) || isInFinder(r, c)) continue;
+                const mx = qrOriginX + (c + 0.5) * cell;
+                const my = qrOriginY + (r + 0.5) * cell;
+                if (Math.hypot(mx - centerX, my - centerY) < clearRadius) continue;
+
+                const dotSize = cell * 0.86;
+                drawRoundRect(ctx, mx - dotSize / 2, my - dotSize / 2, dotSize, dotSize, dotSize * 0.38);
+                ctx.fill();
               }
             }
+
+            // Vẽ 3 góc định vị bo tròn đỏ nhung + xanh thông siêu xinh
+            const drawFinder = (startRow, startCol) => {
+              const fx = qrOriginX + startCol * cell;
+              const fy = qrOriginY + startRow * cell;
+              const outer = 7 * cell;
+              const mid = 5 * cell;
+              const inner = 3 * cell;
+
+              drawRoundRect(ctx, fx, fy, outer, outer, cell * 1.8);
+              ctx.fillStyle = '#c0392b';
+              ctx.fill();
+
+              drawRoundRect(ctx, fx + cell, fy + cell, mid, mid, cell * 1.15);
+              ctx.fillStyle = '#ffffff';
+              ctx.fill();
+
+              drawRoundRect(ctx, fx + cell * 2, fy + cell * 2, inner, inner, cell * 0.85);
+              ctx.fillStyle = '#143d2b';
+              ctx.fill();
+            };
+
+            drawFinder(0, 0);
+            drawFinder(0, count - 7);
+            drawFinder(count - 7, 0);
+
+            // Vẽ huy hiệu cây thông Noel ở giữa mã QR
+            drawCuteTreeBadge(ctx, centerX, centerY, badgeRadius);
+
+            // 5. Chân thiệp dễ thương (Quét mã + Tên người gửi)
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fdf6e3';
+            ctx.font = '600 18px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText('✨ Quét mã QR để mở thiệp bất ngờ ✨', W / 2, 682);
+
+            const fromLabel = fromName ? `— Từ ${fromName} • Giáng Sinh 2026 —` : '— Merry Christmas 2026 —';
+            ctx.fillStyle = '#f4c430';
+            ctx.font = '500 16px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText(fromLabel, W / 2, 716, W - 80);
+            ctx.restore();
+
             qrCanvas.classList.remove('hidden');
             qrFallbackImg.classList.add('hidden');
             return;
@@ -2790,9 +3043,9 @@
         shareUrlOutput.value = shareUrl;
         shareResultBox.classList.remove('hidden');
 
-        // Tạo mã QR (dùng shortUrl nếu có ảnh base64 dung lượng lớn để đảm bảo quét được 100%)
+        // Tạo thẻ mã QR Giáng Sinh dễ thương (kèm tên người nhận & người gửi)
         const qrTargetUrl = shareUrl.length <= 2000 ? shareUrl : shortUrl;
-        renderQrCode(qrTargetUrl, Boolean(activePhoto && shareUrl.length > 2000));
+        renderQrCode(qrTargetUrl, Boolean(activePhoto && shareUrl.length > 2000), to, from);
 
         // Cập nhật nội dung thiệp & đóng phong bì sẵn sàng để xem thử
         applyPersonalization(to, from, msg, activePhoto);
