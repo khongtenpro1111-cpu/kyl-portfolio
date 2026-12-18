@@ -356,10 +356,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 cat.items.forEach((item, itemIdx) => {
                     if (lis[itemIdx]) lis[itemIdx].textContent = item;
                 });
-                const demoLink = projCards[index].querySelector('.project-link');
-                if (demoLink && t.projectDemoBtn) {
-                    demoLink.textContent = t.projectDemoBtn;
-                }
             }
         });
 
@@ -394,10 +390,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 cat.items.forEach((item, itemIdx) => {
                     if (lis[itemIdx]) lis[itemIdx].textContent = item;
                 });
-                const demoLink = projCards[index].querySelector('.project-link');
-                if (demoLink && t.projectDemoBtn) {
-                    demoLink.textContent = t.projectDemoBtn;
-                }
             }
         });
 
