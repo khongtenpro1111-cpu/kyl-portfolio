@@ -318,10 +318,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (tag) tag.textContent = content.tag;
                 if (title) title.textContent = content.title;
                 if (desc && content.desc) desc.textContent = content.desc;
-                const demoLink = projCards[index].querySelector('.project-link');
-                if (demoLink && t.projectDemoBtn) {
-                    demoLink.textContent = t.projectDemoBtn;
-                }
             }
         });
 
@@ -473,10 +469,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 icon.classList.remove('is-animating');
                 void icon.offsetWidth;
                 icon.classList.add('is-animating');
-                const demoLink = projCards[index].querySelector('.project-link');
-                if (demoLink && t.projectDemoBtn) {
-                    demoLink.textContent = t.projectDemoBtn;
-                }
             }
         });
     }
@@ -597,20 +589,12 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('click', (event) => {
             if (navMenu.classList.contains('active') && !header.contains(event.target)) {
                 closeMenu();
-                const demoLink = projCards[index].querySelector('.project-link');
-                if (demoLink && t.projectDemoBtn) {
-                    demoLink.textContent = t.projectDemoBtn;
-                }
             }
         });
 
         document.addEventListener('keydown', (event) => {
             if (event.key === 'Escape' && navMenu.classList.contains('active')) {
                 closeMenu();
-                const demoLink = projCards[index].querySelector('.project-link');
-                if (demoLink && t.projectDemoBtn) {
-                    demoLink.textContent = t.projectDemoBtn;
-                }
             }
         });
     }
@@ -628,10 +612,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 const siblings = Array.from(parent.children);
                 const idx = siblings.indexOf(el);
                 el.style.setProperty('--reveal-delay', `${Math.min(idx, 5) * 80}ms`);
-                const demoLink = projCards[index].querySelector('.project-link');
-                if (demoLink && t.projectDemoBtn) {
-                    demoLink.textContent = t.projectDemoBtn;
-                }
             }
         });
 
