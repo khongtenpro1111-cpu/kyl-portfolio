@@ -343,12 +343,12 @@
       0%,
       100% {
         transform: scale(1) rotate(-5deg);
-        filter: drop-shadow(0 0 8px #f4c430);
+        opacity: 0.88;
       }
 
       50% {
         transform: scale(1.12) rotate(5deg);
-        filter: drop-shadow(0 0 18px #f4c430);
+        opacity: 1;
       }
     }
 
@@ -744,7 +744,7 @@
       box-shadow: 0 18px 40px rgba(5, 12, 24, 0.45);
     }
 
-    /* Tối ưu mượt mà tuyệt đối trên điện thoại (tránh lag WebView Zalo/Messenger/iOS) */
+    /* Tối ưu mượt mà & mát máy tuyệt đối trên điện thoại (tránh lag WebView Zalo/Messenger/iOS) */
     @media (max-width: 768px) {
       .winter-panel {
         background: rgba(15, 34, 62, 0.94);
@@ -754,6 +754,11 @@
 
       .aurora-glow {
         animation: none;
+      }
+
+      #santaSleigh svg,
+      .tree-star-anim {
+        filter: none !important;
       }
     }
 
@@ -1767,11 +1772,21 @@
         }
       }, { passive: true });
 
-      function animateFx() {
+      let lastFxFrameTime = 0;
+      let fxRafId = null;
+
+      function animateFx(now) {
         if (document.hidden) {
-          requestAnimationFrame(animateFx);
+          fxRafId = null;
           return;
         }
+        // Giới hạn 30fps trên điện thoại (đặc biệt màn 120Hz) để tuyết vẫn mượt mà máy luôn mát rượi
+        const minInterval = window.innerWidth < 768 ? 33 : 16;
+        if (now && now - lastFxFrameTime < minInterval) {
+          fxRafId = requestAnimationFrame(animateFx);
+          return;
+        }
+        lastFxFrameTime = now || performance.now();
         fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
         // Sao băng định kỳ ngẫu nhiên
@@ -1895,19 +1910,28 @@
           fxCtx.restore();
         }
 
-        requestAnimationFrame(animateFx);
+        fxRafId = requestAnimationFrame(animateFx);
       }
 
-      /* 4. WEB AUDIO API: NHẠC NỀN GIÁNG SINH (TỰ ĐỘNG BẬT & PHÁT NỀN LIÊN TỤC) */
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !fxRafId) {
+          lastFxFrameTime = 0;
+          fxRafId = requestAnimationFrame(animateFx);
+        }
+      });
+
+      /* 4. WEB AUDIO API: NHẠC NỀN GIÁNG SINH (ÊM ÁI, KHÔNG RÈ TRÊN TAI NGHE) */
       let audioCtx = null;
+      let masterOut = null;
       let musicBus = null;
       let isMusicPlaying = true;
       let awaitingAudioUnlock = false;
+      let isUnlockingAudio = false;
       let musicTimer = null;
       let noteIndex = 0;
       let nextNoteTime = 0;
       const MELODY_STEP_SEC = 0.34;
-      const LOOKAHEAD_SEC = 2.2;
+      const LOOKAHEAD_SEC = 1.4;
 
       const musicToggleBtn = document.getElementById('musicToggleBtn');
       const musicBtnLabel = document.getElementById('musicBtnLabel');
@@ -1932,37 +1956,61 @@
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return null;
           audioCtx = new AC();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => { });
+          // Mạch lọc ấm (Lowpass 2400Hz) + Compressor chống vỡ tiếng / rè khi đeo tai nghe
+          const lowpass = audioCtx.createBiquadFilter();
+          lowpass.type = 'lowpass';
+          lowpass.frequency.setValueAtTime(2400, audioCtx.currentTime);
+          lowpass.Q.setValueAtTime(0.7, audioCtx.currentTime);
+
+          const compressor = audioCtx.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-18, audioCtx.currentTime);
+          compressor.knee.setValueAtTime(24, audioCtx.currentTime);
+          compressor.ratio.setValueAtTime(6, audioCtx.currentTime);
+          compressor.attack.setValueAtTime(0.01, audioCtx.currentTime);
+          compressor.release.setValueAtTime(0.2, audioCtx.currentTime);
+
+          lowpass.connect(compressor);
+          compressor.connect(audioCtx.destination);
+          masterOut = lowpass;
         }
         return audioCtx;
       }
 
-      function playBellAt(freq, startTime, dur = 1.0, vol = 0.12, dest = null) {
+      function playBellAt(freq, startTime, dur = 0.95, vol = 0.085, dest = null) {
         try {
           const ctx = ensureAudio();
           if (!ctx || ctx.state !== 'running') return;
-          const t = Math.max(ctx.currentTime, startTime);
+          const t = Math.max(ctx.currentTime + 0.005, startTime);
           const osc = ctx.createOscillator();
           const over = ctx.createOscillator();
           const gain = ctx.createGain();
           const overGain = ctx.createGain();
 
+          // Dùng sóng Sine tinh khiết cho cả âm gốc và họa âm để tiếng hộp nhạc trong trẻo, không rè
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, t);
-          over.type = 'triangle';
+          over.type = 'sine';
           over.frequency.setValueAtTime(freq * 2, t);
-          overGain.gain.setValueAtTime(0.14, t);
+          overGain.gain.setValueAtTime(0.06, t);
 
-          gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(vol, t + 0.015);
+          gain.gain.setValueAtTime(0.00001, t);
+          gain.gain.linearRampToValueAtTime(vol, t + 0.025);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          gain.gain.linearRampToValueAtTime(0, t + dur + 0.04);
 
           osc.connect(gain);
           over.connect(overGain);
           overGain.connect(gain);
-          gain.connect(dest || ctx.destination);
+          gain.connect(dest || masterOut || ctx.destination);
+
+          osc.onended = () => {
+            try {
+              osc.disconnect();
+              over.disconnect();
+              overGain.disconnect();
+              gain.disconnect();
+            } catch (e) { }
+          };
 
           osc.start(t);
           over.start(t);
@@ -1971,10 +2019,10 @@
         } catch (e) { }
       }
 
-      function playBell(freq, delay = 0, dur = 1.0, vol = 0.12) {
+      function playBell(freq, delay = 0, dur = 0.9, vol = 0.085) {
         const ctx = ensureAudio();
         if (!ctx || ctx.state !== 'running') return;
-        playBellAt(freq, ctx.currentTime + delay, dur, vol, ctx.destination);
+        playBellAt(freq, ctx.currentTime + delay, dur, vol, masterOut || ctx.destination);
       }
 
       function spawnFloatingMusicNote() {
@@ -2017,11 +2065,11 @@
         }
         musicBus = audioCtx.createGain();
         musicBus.gain.setValueAtTime(1, audioCtx.currentTime);
-        musicBus.connect(audioCtx.destination);
+        musicBus.connect(masterOut || audioCtx.destination);
 
-        nextNoteTime = audioCtx.currentTime + 0.02;
+        nextNoteTime = audioCtx.currentTime + 0.04;
         scheduleMelodyNotes();
-        musicTimer = setInterval(scheduleMelodyNotes, 250);
+        musicTimer = setInterval(scheduleMelodyNotes, 300);
       }
 
       function hideAudioUnlockHint() {
@@ -2087,11 +2135,13 @@
         }
       }
 
-      // Tự động mở khóa âm thanh ngay khi người dùng chạm/nhấp lần đầu (nếu trình duyệt chặn autoplay)
+      // Tự động mở khóa âm thanh ngay khi người dùng chạm/nhấp lần đầu (chống gọi trùng gây rè tiếng)
       function unlockAutoplayOnGesture(e) {
-        if (!isMusicPlaying || !awaitingAudioUnlock) return;
+        if (!isMusicPlaying || !awaitingAudioUnlock || isUnlockingAudio) return;
         if (e && e.target && musicToggleBtn.contains(e.target)) return;
+        isUnlockingAudio = true;
         startMusic(false);
+        setTimeout(() => { isUnlockingAudio = false; }, 400);
       }
       ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
         window.addEventListener(evt, unlockAutoplayOnGesture, { capture: true, passive: true });
@@ -3128,7 +3178,7 @@
         initParallaxSnow();
         loadUrlParams();
         startMusic(true);
-        requestAnimationFrame(animateFx);
+        fxRafId = requestAnimationFrame(animateFx);
       }
 
       if (document.readyState === 'loading') {
