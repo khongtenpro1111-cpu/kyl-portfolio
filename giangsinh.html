@@ -56,7 +56,6 @@
 
     html {
       scroll-behavior: smooth;
-      overflow-x: hidden;
       max-width: 100%;
       width: 100%;
       touch-action: manipulation;
@@ -68,11 +67,12 @@
       background: linear-gradient(180deg, #0c1b33 0%, #122645 48%, #183259 100%);
       color: var(--cream-paper);
       overflow-x: hidden;
+      overflow-x: clip;
       max-width: 100%;
       width: 100%;
       min-height: 100vh;
       min-height: 100dvh;
-      touch-action: manipulation;
+      touch-action: pan-y manipulation;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -738,10 +738,23 @@
     }
 
     .winter-panel {
-      background: rgba(15, 34, 62, 0.8);
+      background: rgba(15, 34, 62, 0.85);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(244, 196, 48, 0.26);
       box-shadow: 0 18px 40px rgba(5, 12, 24, 0.45);
+    }
+
+    /* Tối ưu mượt mà tuyệt đối trên điện thoại (tránh lag WebView Zalo/Messenger/iOS) */
+    @media (max-width: 768px) {
+      .winter-panel {
+        background: rgba(15, 34, 62, 0.94);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+
+      .aurora-glow {
+        animation: none;
+      }
     }
 
     #toast {
@@ -1553,7 +1566,8 @@
       let currentLightMode = 0;
 
       function buildFairyLights() {
-        const count = 24;
+        const isMobile = window.innerWidth < 640;
+        const count = isMobile ? 16 : 24;
         let html = '';
         for (let i = 0; i < count; i++) {
           const x = 30 + i * (1380 / (count - 1));
@@ -1563,7 +1577,8 @@
           html += `
             <g class="light-bulb" style="animation-delay: ${delay}s;">
               <rect x="${x - 3}" y="${y - 6}" width="6" height="6" rx="1" fill="#0c1b33" />
-              <ellipse cx="${x}" cy="${y + 6}" rx="6.5" ry="9" fill="${color}" style="filter: drop-shadow(0 0 8px ${color});" />
+              <ellipse cx="${x}" cy="${y + 6}" rx="11" ry="13" fill="${color}" opacity="0.28" />
+              <ellipse cx="${x}" cy="${y + 6}" rx="6.5" ry="9" fill="${color}" />
               <ellipse cx="${x - 2}" cy="${y + 3}" rx="1.8" ry="3" fill="#fdf6e3" opacity="0.7" />
             </g>
           `;
@@ -1581,8 +1596,9 @@
 
       function buildNightStars() {
         const svg = document.getElementById('nightSkyStars');
+        const starCount = window.innerWidth < 640 ? 24 : 50;
         let html = '';
-        for (let i = 0; i < 55; i++) {
+        for (let i = 0; i < starCount; i++) {
           const cx = (Math.random() * 100).toFixed(2) + '%';
           const cy = (Math.random() * 100).toFixed(2) + '%';
           const r = (Math.random() * 1.8 + 0.7).toFixed(1);
@@ -1600,18 +1616,20 @@
       let particles = [];
       let shootingStars = [];
       let lastViewportWidth = window.innerWidth;
+      let lastViewportHeight = window.innerHeight;
       let tiltWind = 0;
       const pointerState = { x: -999, y: -999, active: false, lastTrailTime: 0 };
 
       function resizeFxCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        fxCanvas.width = window.innerWidth * dpr;
-        fxCanvas.height = window.innerHeight * dpr;
+        const isMobile = window.innerWidth < 768;
+        const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+        fxCanvas.width = Math.round(window.innerWidth * dpr);
+        fxCanvas.height = Math.round(window.innerHeight * dpr);
         fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
       function initParallaxSnow() {
-        const total = window.innerWidth < 640 ? 55 : 105;
+        const total = window.innerWidth < 640 ? 32 : 95;
         snowFlakes = Array.from({ length: total }, () => {
           const layer = Math.floor(Math.random() * 3);
           return {
@@ -1716,16 +1734,20 @@
         pointerState.x = e.clientX;
         pointerState.y = e.clientY;
         pointerState.active = true;
-        spawnGoldenSparkles(e.clientX, e.clientY, 12);
-        spawnMagicRipple(e.clientX, e.clientY);
+        if (particles.length < 60) {
+          spawnGoldenSparkles(e.clientX, e.clientY, window.innerWidth < 640 ? 6 : 12);
+          spawnMagicRipple(e.clientX, e.clientY);
+        }
       }, { passive: true });
 
       window.addEventListener('pointermove', (e) => {
+        // Không xả hạt bụi sao liên tục khi cuộn bằng ngón tay trên điện thoại để cuộn siêu mượt
+        if (e.pointerType === 'touch') return;
         pointerState.x = e.clientX;
         pointerState.y = e.clientY;
         pointerState.active = true;
         const now = performance.now();
-        if (now - pointerState.lastTrailTime > 38) {
+        if (now - pointerState.lastTrailTime > 45 && particles.length < 80) {
           pointerState.lastTrailTime = now;
           spawnGoldenSparkles(e.clientX, e.clientY, 2);
         }
@@ -1746,6 +1768,10 @@
       }, { passive: true });
 
       function animateFx() {
+        if (document.hidden) {
+          requestAnimationFrame(animateFx);
+          return;
+        }
         fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
         // Sao băng định kỳ ngẫu nhiên
@@ -3080,15 +3106,22 @@
       });
 
       /* 7. KHỞI TẠO */
+      let resizeTimer = null;
       window.addEventListener('resize', () => {
-        resizeFxCanvas();
-        if (Math.abs(window.innerWidth - lastViewportWidth) > 30) {
-          lastViewportWidth = window.innerWidth;
-          initParallaxSnow();
-        }
-      });
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          const widthChanged = Math.abs(window.innerWidth - lastViewportWidth) > 30;
+          const heightChangedBig = Math.abs(window.innerHeight - lastViewportHeight) > 140;
+          if (widthChanged || heightChangedBig) {
+            lastViewportWidth = window.innerWidth;
+            lastViewportHeight = window.innerHeight;
+            resizeFxCanvas();
+            if (widthChanged) initParallaxSnow();
+          }
+        }, 180);
+      }, { passive: true });
 
-      window.onload = function () {
+      function bootApp() {
         buildFairyLights();
         buildNightStars();
         resizeFxCanvas();
@@ -3096,7 +3129,13 @@
         loadUrlParams();
         startMusic(true);
         requestAnimationFrame(animateFx);
-      };
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootApp, { once: true });
+      } else {
+        bootApp();
+      }
     })();
   </script>
 </body>
